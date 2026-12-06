@@ -1,0 +1,88 @@
+fullnameOverride: product-service
+# number of product services required to be deployed
+replicaCount: 1
+
+# container image configuration
+image:  
+  repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-product-service
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+# service configuration
+service:
+  type: ClusterIP
+  port: 8081
+  targetPort: 8081
+
+containerPort: 8081
+
+# Additional environment variables for the product service container
+env:
+ - name: DB_URL
+   valueFrom:
+     secretKeyRef:
+       name: shopmicro-db-credentials
+       key: Product_DB_URL
+ - name: DB_USER
+   valueFrom:
+     secretKeyRef:
+       name: shopmicro-db-credentials
+       key: Product_DB_USERNAME
+ - name: DB_PASSWORD
+   valueFrom:
+     secretKeyRef:
+       name: shopmicro-db-credentials
+       key: Product_DB_PASSWORD
+
+# liveness and readiness probe configuration
+livenessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 60
+  periodSeconds: 15
+readinessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+# resource requests and limits for the product service container
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+  
+  #Horizonatal pod autoscaling configuration
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+# pod disruption budget configuration
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1 
+  maxSurge: 1
+
+#pod security context configuration
+podSecurityContext:
+  enabled: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# secheduler configuration  
+nodeSelector: {}
+tolerations: []
+affinity: {}

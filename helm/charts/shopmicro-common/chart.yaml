@@ -1,0 +1,6 @@
+#It is a resuable template only.
+apiVersion: v2
+name: shopmicro-common
+description: A Helm chart for ShopMicro common components
+type: library    
+version: 0.1.0
