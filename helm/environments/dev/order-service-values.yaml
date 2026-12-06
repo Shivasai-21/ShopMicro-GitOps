@@ -4,5 +4,5 @@ replicaCount: 1
 
 image:
   repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-order-service
-  tag: "manual-20261206"
+  tag: "restclient-fix-20261206"
   pullPolicy: IfNotPresent
