@@ -3,4 +3,4 @@ apiVersion: v2
 name: shopmicro-common
 description: A Helm chart for ShopMicro common components
 type: library    
-version: 0.1.0
+version: 1.0.0
