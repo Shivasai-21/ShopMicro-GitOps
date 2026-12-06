@@ -8,7 +8,7 @@ replicaCount: 1
 image:
   repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-product-service
   pullPolicy: IfNotPresent
-  tag: "1.0.0"
+  tag: "manual-20261206"
 
 # Kubernetes Service configuration
 service:

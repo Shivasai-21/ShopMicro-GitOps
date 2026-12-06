@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+
+metadata:
+  name: shopmicro
+  namespace: argocd
+
+spec:
+  description: ShopMicro GitOps project
+
+  sourceRepos:
+    - https://github.com/Shivasai-21/ShopMicro-GitOps.git
+
+  destinations:
+    - namespace: shopmicro-dev
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

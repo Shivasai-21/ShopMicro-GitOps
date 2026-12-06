@@ -12,9 +12,9 @@ image:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 80
+  targetPort: 8080
 
-containerPort: 80
+containerPort: 8080
 
 # Container resource requests and limits
 resources:

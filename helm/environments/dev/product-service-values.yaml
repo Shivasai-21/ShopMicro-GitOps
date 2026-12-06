@@ -1,0 +1,8 @@
+# ShopMicro DEV - Product Service
+
+replicaCount: 1
+
+image:
+  repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-product-service
+  tag: "manual-20261206"
+  pullPolicy: IfNotPresent

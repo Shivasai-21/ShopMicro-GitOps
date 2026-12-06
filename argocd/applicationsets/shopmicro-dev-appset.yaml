@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+
+metadata:
+  name: shopmicro-dev
+  namespace: argocd
+
+spec:
+  generators:
+    - list:
+        elements:
+          - service: product-service
+            valuesFile: product-service-values.yaml
+
+          - service: order-service
+            valuesFile: order-service-values.yaml
+
+          - service: frontend
+            valuesFile: frontend-values.yaml
+
+  template:
+    metadata:
+      name: 'shopmicro-dev-{{service}}'
+
+    spec:
+      project: shopmicro
+
+      sources:
+        # Helm chart source
+        - repoURL: https://github.com/Shivasai-21/ShopMicro-GitOps.git
+          targetRevision: main
+          path: helm/charts/{{service}}
+          helm:
+            valueFiles:
+              - '$values/helm/environments/dev/{{valuesFile}}'
+
+        # Environment values source
+        - repoURL: https://github.com/Shivasai-21/ShopMicro-GitOps.git
+          targetRevision: main
+          ref: values
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: shopmicro-dev
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
+        syncOptions:
+          - CreateNamespace=true

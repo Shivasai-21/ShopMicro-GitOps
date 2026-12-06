@@ -1,0 +1,8 @@
+# ShopMicro DEV - Frontend
+
+replicaCount: 1
+
+image:
+  repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-frontend
+  tag: "manual-20261206"
+  pullPolicy: IfNotPresent
