@@ -1,6 +1,6 @@
 #pod disruption budget configuration
 {{- if .Values.podDisruptionBudget.enabled }}
-apiVersion: policy/v1beta1
+apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
   name: {{ include "shopmicro-common.fullname" . }}
@@ -8,7 +8,6 @@ metadata:
     {{ include "shopmicro-common.labels" . | nindent 4 }}
 spec:
   minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
-  maxSurge: {{ .Values.podDisruptionBudget.maxSurge }}
   selector:
     matchLabels:
       {{ include "shopmicro-common.selectorLabels" . | nindent 6 }}
