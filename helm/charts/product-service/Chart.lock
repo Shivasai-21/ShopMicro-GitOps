@@ -1,0 +1,6 @@
+dependencies:
+- name: shopmicro-common
+  repository: file://../shopmicro-common
+  version: 1.0.0
+digest: sha256:a202b6a21bf55dbd5fa581ec6443f2ea548c86d3658b196d1871f049cc7918ab
+generated: "2026-12-06T14:02:56.927053397Z"
