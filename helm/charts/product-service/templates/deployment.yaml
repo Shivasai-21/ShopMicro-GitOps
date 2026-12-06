@@ -1,10 +1,11 @@
+
 apiVersion: apps/v1
 kind: Deployment
 
 metadata:
   name: {{ include "shopmicro-common.fullname" . }}
   labels:
-    {{ include "shopmicro-common.labels" . | nindent 4 }}
+    {{- include "shopmicro-common.labels" . | nindent 4 }}
 
 spec:
   replicas: {{ .Values.replicaCount }}
@@ -17,16 +18,18 @@ spec:
 
   selector:
     matchLabels:
-      {{ include "shopmicro-common.selectorLabels" . | nindent 6 }}
+      {{- include "shopmicro-common.selectorLabels" . | nindent 6 }}
 
   template:
     metadata:
       labels:
-        {{ include "shopmicro-common.selectorLabels" . | nindent 8 }}
+        {{- include "shopmicro-common.selectorLabels" . | nindent 8 }}
 
     spec:
       securityContext:
-        {{ toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+
+      terminationGracePeriodSeconds: 30
 
       containers:
         - name: {{ .Chart.Name }}
@@ -34,12 +37,22 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           env:
-            {{ toYaml .Values.env | nindent 12 }}
+            {{- toYaml .Values.env | nindent 12 }}
 
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: {{ .Values.containerPort }}
               protocol: TCP
+
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.startupProbe.path }}
+              port: http
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          {{- end }}
 
           {{- if .Values.livenessProbe.enabled }}
           livenessProbe:
@@ -48,6 +61,8 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           {{- end }}
 
           {{- if .Values.readinessProbe.enabled }}
@@ -57,6 +72,8 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
             periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
           {{- end }}
 
           securityContext:
@@ -65,9 +82,17 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
 
+          volumeMounts:
+            - name: tmp-volume
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp-volume
+          emptyDir: {}
+      
       {{- with .Values.nodeSelector }}
       nodeSelector:
-        {{ toYaml . | nindent 8 }}
+        {{- toYaml . | nindent 8 }}
       {{- end }}
 
       {{- with .Values.affinity }}
@@ -77,5 +102,6 @@ spec:
 
       {{- with .Values.tolerations }}
       tolerations:
-        {{ toYaml . | nindent 8 }}
+        {{- toYaml . | nindent 8 }}
       {{- end }}
+
