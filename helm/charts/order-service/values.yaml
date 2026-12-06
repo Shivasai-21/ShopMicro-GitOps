@@ -1,0 +1,104 @@
+fullnameOverride: order-service
+
+replicaCount: 1
+
+# Container image
+image:
+  repository: 268166033384.dkr.ecr.ap-south-1.amazonaws.com/shopmicro-order-service
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+# Kubernetes Service
+service:
+  type: ClusterIP
+  port: 8082
+  targetPort: 8082
+
+containerPort: 8082
+
+# Database environment variables
+env:
+  - name: DB_URL
+    valueFrom:
+      secretKeyRef:
+        name: shopmicro-db-credentials
+        key: Order_DB_URL
+
+  - name: DB_USER
+    valueFrom:
+      secretKeyRef:
+        name: shopmicro-db-credentials
+        key: Order_DB_USERNAME
+
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: shopmicro-db-credentials
+        key: Order_DB_PASSWORD
+
+# Startup probe
+startupProbe:
+  enabled: true
+  path: /actuator/health
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+
+# Liveness probe
+livenessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 60
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Readiness probe
+readinessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Resource requests and limits
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+# Horizontal Pod Autoscaler
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+# Pod Disruption Budget
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+# Pod security
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+
+# Container security
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Scheduling
+nodeSelector: {}
+tolerations: []
+affinity: {}
